@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Study Notes | PHADH{% endblock %}
+{% block content %}
+<section class="notes-container enhanced-notes">
+  <span class="eyebrow">YOUR STUDY MATERIAL</span>
+  <h1>{{ document.subject }}</h1>
+  <p class="notes-fileline">Uploaded file: {{ document.filename }}</p>
+
+  {% if document.extracted_text %}
+    <div class="notes-card notes-intro-card">
+      <div class="notes-heading-row">
+        <div>
+          <span class="notes-kicker">PERSONALISED REVISION</span>
+          <h2>Study notes</h2>
+          <p>Detailed, topic-by-topic explanations, examples and diagrams built from your PDF.</p>
+        </div>
+        <span class="notes-pill">Offline generation</span>
+      </div>
+      {% if document.summary %}
+        <article class="structured-notes">{{ summary_html | safe }}</article>
+        <form method="POST" action="{{ url_for('upload.generate_local_summary', document_id=document.id) }}">
+          <button class="secondary-button" type="submit">Regenerate Study Notes</button>
+        </form>
+      {% else %}
+        <p>Generate comprehensive topic-wise notes from selectable PDF text or offline OCR. Handwriting quality varies, so review extracted notes against the original.</p>
+        <form method="POST" action="{{ url_for('upload.generate_local_summary', document_id=document.id) }}">
+          <button class="primary-button" type="submit">Generate Study Notes</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="notes-card quiz-generator">
+      <h2>Practice Quiz</h2>
+      <p>Test your understanding using questions generated from this PDF.</p>
+      <form method="POST" action="{{ url_for('quiz.generate_quiz', document_id=document.id) }}">
+        <label for="topic">Topic</label>
+        <input id="topic" name="topic" required maxlength="150" placeholder="Example: 4-bit binary adder">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" name="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+        <label for="question_count">Number of questions (up to 50)</label>
+        <select id="question_count" name="question_count">
+          <option value="5">5 questions</option>
+          <option value="10">10 questions</option>
+          <option value="15">15 questions</option>
+          <option value="20" selected>20 questions</option>
+          <option value="30">30 questions</option>
+          <option value="40">40 questions</option>
+          <option value="50">50 questions</option>
+        </select>
+        <button class="primary-button" type="submit">Generate Practice Quiz</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="notes-card">
+      <h2>PDF uploaded, but no text was recognized</h2>
+      <p>The original file is saved. Offline OCR could not read this scan clearly enough to create notes or quizzes. This can happen with faint, rotated, low-resolution, or cursive handwriting.</p>
+      <p>Try a sharper, upright scan with good lighting, or use a text-based PDF. Handwriting recognition is not guaranteed.</p>
+      <form method="POST" action="{{ url_for('upload.retry_ocr', document_id=document.id) }}">
+        <button class="primary-button" type="submit">Retry offline OCR</button>
+      </form>
+      <a class="secondary-button" href="{{ url_for('upload.original_pdf', document_id=document.id) }}">Download original PDF</a>
+    </div>
+  {% endif %}
+  <a class="secondary-button" href="{{ url_for('dashboard.dashboard') }}">Back to Dashboard</a>
+</section>
+{% endblock %}

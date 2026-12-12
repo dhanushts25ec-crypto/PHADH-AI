@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result | PHADH{% endblock %}
+{% block content %}<section class="result-container"><span class="eyebrow">QUIZ COMPLETED</span><h1>Your Performance</h1><div class="result-card"><h2>{{ score }} / {{ total }}</h2><p>Correct answers</p><div class="result-percentage">{{ percentage }}%</div><h3>{% if percentage >= 85 %}Excellent work!{% elif percentage >= 70 %}Good job! Keep improving.{% elif percentage >= 50 %}You're making progress.{% else %}Let's revise and try again.{% endif %}</h3></div>
+<h2>Answer Review</h2>{% for item in answers_data %}<div class="question-card"><h3>Question {{ loop.index }}</h3><p>{{ item.question.question_text }}</p><p>Your answer: {{ item.selected or 'Not answered' }}</p><p>Correct answer: {{ item.question.correct_answer }}</p><strong class="{{ 'correct-text' if item.correct else 'wrong-text' }}">{{ 'Correct!' if item.correct else 'Incorrect' }}</strong><p class="explanation">{{ item.question.explanation }}</p></div>{% endfor %}
+<a class="primary-button" href="{{ url_for('dashboard.dashboard') }}">Back to Dashboard</a></section>{% endblock %}

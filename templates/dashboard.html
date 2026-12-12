@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Learning Dashboard | PHADH{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-hero">
+    <div>
+      <span class="eyebrow">PERSONAL LEARNING ANALYTICS</span>
+      <h1>Welcome back, {{ current_user.name }} 👋</h1>
+      <p>See your progress, understand your strengths and decide what to study next.</p>
+    </div>
+    <a class="primary-button" href="{{ url_for('upload.upload') }}">＋ Upload study material</a>
+  </div>
+
+  <div class="analytics-stats">
+    <article class="analytics-stat"><span class="stat-icon purple">↗</span><div><p>Average score</p><strong>{{ average_score }}%</strong><small>Across all quiz answers</small></div></article>
+    <article class="analytics-stat"><span class="stat-icon blue">✓</span><div><p>Quiz attempts</p><strong>{{ total_attempts }}</strong><small>{{ total_questions }} questions answered</small></div></article>
+    <article class="analytics-stat"><span class="stat-icon green">★</span><div><p>Best quiz score</p><strong>{{ best_score }}%</strong><small>Your personal best</small></div></article>
+    <article class="analytics-stat"><span class="stat-icon orange">◆</span><div><p>Learning level</p><strong class="level-value">{{ learning_level }}</strong><small>{{ level_description }}</small></div></article>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="analytics-panel panel-wide">
+      <div class="panel-heading"><div><h2>Performance over time</h2><p>Your marks in your latest quiz attempts</p></div><span class="panel-tag">Quiz scores</span></div>
+      {% if total_attempts %}<div class="chart-wrap"><canvas id="performanceChart" aria-label="Quiz performance trend"></canvas></div>{% else %}<div class="chart-empty">Your performance graph will appear after you complete a quiz.</div>{% endif %}
+    </article>
+    <article class="analytics-panel">
+      <div class="panel-heading"><div><h2>Subject analysis</h2><p>Average score by subject</p></div></div>
+      {% if subject_analysis %}<div class="chart-wrap chart-medium"><canvas id="subjectChart" aria-label="Subject-wise performance"></canvas></div>{% else %}<div class="chart-empty">Upload a subject PDF and complete a quiz to see subject analysis.</div>{% endif %}
+    </article>
+    <article class="analytics-panel">
+      <div class="panel-heading"><div><h2>Topic mastery</h2><p>Find topics that need more practice</p></div></div>
+      {% if topic_analysis %}<div class="chart-wrap chart-medium"><canvas id="topicChart" aria-label="Topic-wise performance"></canvas></div>{% else %}<div class="chart-empty">Topic analysis appears after your first quiz.</div>{% endif %}
+    </article>
+    <article class="analytics-panel panel-wide">
+      <div class="panel-heading"><div><h2>Study activity</h2><p>Quiz attempts and recorded learning actions over the last seven days</p></div></div>
+      <div class="chart-wrap chart-short"><canvas id="activityChart" aria-label="Weekly study activity"></canvas></div>
+    </article>
+  </div>
+
+  <div class="dashboard-lower-grid">
+    <article class="analytics-panel">
+      <div class="panel-heading"><div><h2>Personalised recommendations</h2><p>Suggestions based on your quiz results</p></div></div>
+      <div class="recommendation-list">
+        {% for recommendation in recommendations %}<div class="recommendation-item"><span>✦</span><p>{{ recommendation }}</p></div>{% endfor %}
+      </div>
+      {% if topic_analysis %}<h3 class="mini-heading">Topics to review</h3>
+        {% for topic in topic_analysis[:4] %}<div class="topic-row"><div><span>{{ topic.name }}</span><b>{{ topic.average }}%</b></div><div class="progress-track"><span style="width: {{ topic.average }}%"></span></div></div>{% endfor %}
+      {% endif %}
+    </article>
+    <article class="analytics-panel">
+      <div class="panel-heading"><div><h2>Recent quiz activity</h2><p>Your latest generated quizzes</p></div></div>
+      {% if recent_quizzes %}<div class="recent-list">{% for quiz in recent_quizzes %}<div class="recent-item"><div class="recent-badge">Q</div><div class="recent-info"><strong>{{ quiz.topic }}</strong><span>{{ quiz.difficulty }} · {{ quiz.total_questions }} questions</span></div><time>{{ quiz.created_at.strftime('%d %b %Y') }}</time></div>{% endfor %}</div>{% else %}<div class="chart-empty">No quizzes yet. Generate a quiz from one of your PDFs to get started.</div>{% endif %}
+    </article>
+  </div>
+
+  <div class="materials-heading"><div><h2>My study materials</h2><p>Continue learning from your uploaded PDFs.</p></div><a class="text-link" href="{{ url_for('upload.upload') }}">＋ Add material</a></div>
+  {% if documents %}<div class="document-grid">{% for doc in documents %}<div class="document-card"><div class="pdf-icon">PDF</div><h3>{{ doc.filename }}</h3><p>{{ doc.subject }}</p><a class="text-link" href="{{ url_for('upload.summary', document_id=doc.id) }}">Open study material →</a></div>{% endfor %}</div>
+  {% else %}<div class="empty-state"><h3>No study materials yet</h3><p>Upload your first PDF to start learning and tracking your progress.</p><a class="primary-button" href="{{ url_for('upload.upload') }}">Upload PDF</a></div>{% endif %}
+</section>
+<script id="dashboard-data" type="application/json">{{ chart_data | tojson }}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

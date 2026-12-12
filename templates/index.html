@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}PHADH | Personalised Learning{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><span class="eyebrow">AI POWERED LEARNING</span>
+    <h1>Your learning.<br>Your pace.<br><span>Your success.</span></h1>
+    <p>Upload your notes, generate study summaries and practice with quizzes created from your own material.</p>
+    <div class="hero-actions"><a class="primary-button" href="{{ url_for('auth.register') }}">Start Learning</a><a class="secondary-button" href="{{ url_for('auth.login') }}">Login</a></div>
+  </div>
+  <div class="hero-card"><div class="card-icon">✦</div><h2>Learn intelligently</h2><p>AI notes · Smart quizzes · Personalised revision</p></div>
+</section>
+<section class="features"><h2>Everything you need to learn better</h2><div class="feature-grid">
+  <div class="feature-card"><h3>AI Notes</h3><p>Turn study PDFs into understandable notes.</p></div>
+  <div class="feature-card"><h3>Smart Quizzes</h3><p>Generate topic-wise questions from your notes.</p></div>
+  <div class="feature-card"><h3>Performance</h3><p>Review quiz scores and explanations.</p></div>
+</div></section>
+{% endblock %}

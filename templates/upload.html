@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Upload Notes | PHADH{% endblock %}
+{% block content %}<div class="upload-container"><span class="eyebrow">START LEARNING</span><h1>Upload your study material</h1><p>Choose a text-based PDF and enter its subject.</p>
+<form method="POST" enctype="multipart/form-data" class="upload-card"><label>Subject Name</label><input name="subject" required maxlength="100" placeholder="Digital Electronics"><label>PDF file</label><input type="file" name="pdf" accept=".pdf,application/pdf" required><p class="helper-text">PDF only · Maximum 500 MB. Large PDFs may take longer to process.</p><button class="primary-button" type="submit">Upload Study Material</button></form></div><script defer src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}
