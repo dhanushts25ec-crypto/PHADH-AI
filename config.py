@@ -9,18 +9,11 @@ MULTIPART_OVERHEAD_BYTES = 1024 * 1024
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "change-this-development-key")
     GOOGLE_CLOUD_VISION_API_KEY = os.getenv("GOOGLE_CLOUD_VISION_API_KEY", "").strip()
-    persistent_dir = os.getenv("PERSISTENT_DATA_DIR", "").strip()
-    if persistent_dir:
-        persistent_path = Path(persistent_dir)
-    else:
-        persistent_path = BASE_DIR
-
-    default_database = f"sqlite:///{(persistent_path / ('padhai.db' if persistent_dir else 'instance/padhai.db')).as_posix()}"
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", default_database)
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    UPLOAD_FOLDER = os.getenv(
-        "UPLOAD_FOLDER",
-        str(persistent_path / ("uploads" if persistent_dir else "uploads")),
+    SQLALCHEMY_DATABASE_URI = os.getenv(
+        "DATABASE_URL",
+        f"sqlite:///{(BASE_DIR / 'instance' / 'padhai.db').as_posix()}",
     )
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "uploads"))
     MAX_PDF_SIZE = MAX_PDF_SIZE_BYTES
     MAX_CONTENT_LENGTH = MAX_PDF_SIZE_BYTES + MULTIPART_OVERHEAD_BYTES

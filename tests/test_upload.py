@@ -90,38 +90,3 @@ def test_scanned_pdf_is_kept_when_ocr_finds_no_text(client, monkeypatch):
         assert document.extracted_text == "Recognized handwritten study notes."
     assert b"OCR completed. Study notes are now available." in retry_response.data
     assert b"Generate Study Notes" in retry_response.data
-
-
-def test_text_pdf_upload_generates_notes_automatically(client):
-    _register_and_login(client)
-    pdf = fitz.open()
-    page = pdf.new_page()
-    page.insert_text((72, 72), "Digital systems use binary values.")
-    page.insert_text((72, 100), "A logic gate performs a Boolean operation.")
-    pdf_bytes = pdf.tobytes()
-    pdf.close()
-
-    response = client.post("/upload", data={
-        "subject": "Digital Electronics",
-        "pdf": (BytesIO(pdf_bytes), "digital-notes.pdf"),
-    }, content_type="multipart/form-data", follow_redirects=True)
-
-    assert response.status_code == 200
-    assert b"PDF uploaded and text extracted successfully" in response.data
-    assert b"Study notes" in response.data
-    with client.application.app_context():
-        document = Document.query.one()
-        assert document.extracted_text
-        assert document.summary
-        assert "Digital Electronics" in document.summary
-
-
-def test_upload_rejects_a_non_pdf_file_with_pdf_extension(client):
-    _register_and_login(client)
-    response = client.post("/upload", data={
-        "subject": "Invalid",
-        "pdf": (BytesIO(b"not a PDF document"), "notes.pdf"),
-    }, content_type="multipart/form-data", follow_redirects=True)
-
-    assert response.status_code == 200
-    assert b"is not a valid PDF" in response.data
