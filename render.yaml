@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: phadh-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PERSISTENT_DATA_DIR
+        value: /var/data
+      - key: SECRET_KEY
+        generateValue: true
+    disk:
+      name: phadh-data
+      mountPath: /var/data
+      sizeGB: 1

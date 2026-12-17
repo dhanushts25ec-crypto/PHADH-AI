@@ -34,16 +34,27 @@ def upload():
             return redirect(url_for("upload.upload"))
         unique_name = f"{uuid.uuid4().hex}_{original_name}"
         save_path = os.path.join(current_app.config["UPLOAD_FOLDER"], unique_name)
-        file.save(save_path)
         try:
+            os.makedirs(current_app.config["UPLOAD_FOLDER"], exist_ok=True)
+            file.save(save_path)
             if os.path.getsize(save_path) > current_app.config["MAX_PDF_SIZE"]:
                 os.remove(save_path)
                 flash("The PDF exceeds the 500 MB upload limit.", "error")
                 return redirect(url_for("upload.upload"))
+            with open(save_path, "rb") as uploaded_pdf:
+                is_pdf = uploaded_pdf.read(5) == b"%PDF-"
+            if not is_pdf:
+                os.remove(save_path)
+                flash("The selected file is not a valid PDF.", "error")
+                return redirect(url_for("upload.upload"))
             extracted_text = extract_pdf_text(save_path)
+            generated_summary = ""
+            if extracted_text:
+                generated_summary = generate_summary(extracted_text, subject)
             document = Document(
                 user_id=current_user.id, filename=original_name, subject=subject,
                 stored_path=save_path, extracted_text=extracted_text,
+                summary=generated_summary,
             )
             db.session.add(document)
             db.session.flush()
