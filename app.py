@@ -42,6 +42,10 @@ def create_app(test_config=None):
     def home():
         return render_template("index.html")
 
+    @app.route("/healthz")
+    def healthz():
+        return {"status": "ok"}, 200
+
     @app.errorhandler(413)
     def request_entity_too_large(_error):
         return render_template("request_too_large.html"), 413

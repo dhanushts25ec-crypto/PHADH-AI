@@ -89,3 +89,6 @@ statement is medically or scientifically correct.
 Set `SECRET_KEY` and use an appropriate persistent `UPLOAD_FOLDER` and SQLite
 database location. The included development command is not intended for
 production. Configure a production WSGI server and proxy limits as appropriate.
+On Render, `render.yaml` defines a public web service with a persistent disk at
+`/var/data`. It stores the SQLite database and uploaded PDFs outside the container
+filesystem, so shared users retain their documents and account data after restarts.

@@ -13,3 +13,9 @@ def test_register_and_login(client):
     }, follow_redirects=True)
     assert response.status_code == 200
     assert b"Test Student" in response.data
+
+
+def test_health_endpoint_is_public(client):
+    response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok"}
