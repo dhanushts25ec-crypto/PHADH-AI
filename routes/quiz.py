@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from database.db import db
 from database.models import Document, Quiz, Question, Attempt, Answer, StudyActivity
-from ai.quiz_generator import generate_questions
+from ai.quiz_generator import evaluate_answer, generate_questions, normalize_answer_letter
 
 quiz_bp = Blueprint("quiz", __name__)
 
@@ -67,10 +67,8 @@ def submit_quiz(quiz_id):
     score = 0
     review = []
     for question in questions:
-        selected = request.form.get(f"q_{question.id}", "").upper()
-        if selected not in {"A", "B", "C", "D"}:
-            selected = ""
-        correct = selected == question.correct_answer
+        selected = normalize_answer_letter(request.form.get(f"q_{question.id}", ""))
+        correct = evaluate_answer(selected, question.correct_answer)
         score += int(correct)
         review.append((question, selected, correct))
 
@@ -84,8 +82,21 @@ def submit_quiz(quiz_id):
                               selected_answer=selected, is_correct=correct))
     db.session.commit()
     percentage = round(score / len(questions) * 100, 2)
-    answers_data = [{"question": q, "selected": selected, "correct": correct}
-                    for q, selected, correct in review]
+    answers_data = []
+    for question, selected, correct in review:
+        option_values = {
+            "A": question.option_a,
+            "B": question.option_b,
+            "C": question.option_c,
+            "D": question.option_d,
+        }
+        answers_data.append({
+            "question": question,
+            "selected": selected,
+            "selected_text": option_values.get(selected, ""),
+            "correct_answer_text": option_values.get(question.correct_answer, ""),
+            "correct": correct,
+        })
     return render_template("quiz_result.html", quiz=quiz, score=score,
                            total=len(questions), percentage=percentage,
                            answers_data=answers_data)

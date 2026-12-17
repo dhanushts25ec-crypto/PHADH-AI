@@ -22,6 +22,21 @@ STOP_WORDS = {
 }
 
 
+def normalize_answer_letter(answer):
+    """Return a valid answer letter, or an empty string for unanswered/invalid input."""
+    if not isinstance(answer, str):
+        return ""
+    letter = answer.strip().upper()
+    return letter if letter in {"A", "B", "C", "D"} else ""
+
+
+def evaluate_answer(selected_answer, correct_answer):
+    """Evaluate a submitted MCQ choice without treating an absent answer as correct."""
+    selected = normalize_answer_letter(selected_answer)
+    correct = normalize_answer_letter(correct_answer)
+    return bool(selected and correct and selected == correct)
+
+
 def _split_sentences(text):
     cleaned = re.sub(r"\s+", " ", text or "").strip()
     return [s.strip(" -•") for s in re.split(r"(?<=[.!?])\s+", cleaned)
@@ -82,7 +97,15 @@ def generate_questions(text, topic, difficulty="Medium", number_of_questions=5):
 
         # Build options from distinct source sentences. This keeps all choices
         # grounded in the document and avoids inventing factual distractors.
-        distractors = [s for s in all_sentences if s.lower() != normalized and s not in [x["options"][x["answer"]] for x in result]]
+        used_correct_answers = [
+            question["options"][question["answer"]]
+            for question in result
+        ]
+        distractors = [
+            s for s in all_sentences
+            if s.lower() != normalized
+            and s not in used_correct_answers
+        ]
         if len(distractors) < 3:
             continue
         distractors = sorted(distractors, key=lambda s: abs(len(s) - len(sentence)))[:max(3, min(8, len(distractors)))]

@@ -1,5 +1,5 @@
 from ai.summarizer import generate_summary
-from ai.quiz_generator import generate_questions
+from ai.quiz_generator import evaluate_answer, generate_questions, normalize_answer_letter
 
 SAMPLE_TEXT = (
     "A semiconductor is a material whose electrical conductivity lies between "
@@ -36,3 +36,12 @@ def test_quiz_rejects_empty_text():
         assert "No extracted" in str(exc)
     else:
         raise AssertionError("Expected ValueError for empty source text")
+
+
+def test_answer_evaluation_requires_a_valid_matching_choice():
+    assert normalize_answer_letter(" b ") == "B"
+    assert normalize_answer_letter("X") == ""
+    assert evaluate_answer("A", "A") is True
+    assert evaluate_answer("a", "A") is True
+    assert evaluate_answer("", "A") is False
+    assert evaluate_answer("B", "A") is False

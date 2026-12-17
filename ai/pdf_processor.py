@@ -8,7 +8,15 @@ logger = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
 def _get_ocr_engine():
-    from rapidocr_onnxruntime import RapidOCR
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+    except ImportError:
+        try:
+            from rapidocr import RapidOCR
+        except ImportError as exc:
+            raise RuntimeError(
+                "Offline OCR is unavailable because the RapidOCR package is not installed."
+            ) from exc
 
     return RapidOCR()
 
@@ -17,7 +25,17 @@ def _ocr_page(page, engine) -> str:
     page_size = max(page.rect.width, page.rect.height)
     scale = min(2.0, 2000 / page_size) if page_size else 2.0
     pixmap = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
-    result, _ = engine(pixmap.tobytes("png"))
+    engine_output = engine(pixmap.tobytes("png"))
+    if hasattr(engine_output, "boxes") and hasattr(engine_output, "txts"):
+        if len(engine_output.boxes) == 0 or len(engine_output.txts) == 0:
+            return ""
+        result = [
+            (box, text)
+            for box, text in zip(engine_output.boxes, engine_output.txts)
+            if text and str(text).strip()
+        ]
+    else:
+        result, _ = engine_output
     if not result:
         return ""
 
