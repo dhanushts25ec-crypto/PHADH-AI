@@ -24,36 +24,49 @@
 .structured-notes blockquote { margin: .8rem 0 1.2rem; padding: .8rem 1rem; border-left: 4px solid #7654e8; background: #f7f5ff; border-radius: 0 10px 10px 0; }
 @media print { .quiz-generator, .notes-intro-card > form, .secondary-button { display: none !important; } .structured-notes h2 { break-after: avoid; } .topic-note-figure { break-inside: avoid; } }
 
-/* Teal dashboard palette */
-.dashboard-page{--dash-ink:#123344;--dash-teal:#0f766e;--dash-muted:#647b86}
-.dashboard-hero{padding:30px 32px;border-radius:20px;background:linear-gradient(115deg,#0f766e,#164e63);box-shadow:0 14px 34px rgba(15,76,82,.16)}
-.dashboard-hero .eyebrow{color:#b8f1e7}
+/* Vibrant dashboard palette */
+.dashboard-page{--dash-ink:#17223b;--dash-violet:#7157d9;--dash-cyan:#36aab1;--dash-muted:#69778a}
+.dashboard-hero{position:relative;overflow:hidden;padding:30px 32px;border-radius:22px;background:linear-gradient(125deg,#2635a5 0%,#7057c7 48%,#25a7a5 100%);box-shadow:0 18px 38px rgba(63,73,172,.20)}
+.dashboard-hero::before,.dashboard-hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.dashboard-hero::before{width:230px;height:230px;right:-60px;top:-120px;background:rgba(255,255,255,.10);animation:dashboardFloat 7s ease-in-out infinite}
+.dashboard-hero::after{width:120px;height:120px;right:170px;bottom:-90px;border:18px solid rgba(255,255,255,.07);animation:dashboardFloat 9s ease-in-out infinite reverse}
+.dashboard-hero>div{position:relative;z-index:1}
+.dashboard-hero .eyebrow{color:#c9f6ef}
 .dashboard-hero h1{color:#fff}
-.dashboard-hero p{color:#d8f0ed}
-.dashboard-hero .primary-button{background:#fff;color:#0f766e!important}
-.dashboard-hero .primary-button:hover{background:#e8f7f4}
-.analytics-stat{border-color:#dcebea;box-shadow:0 7px 22px rgba(18,70,76,.045)}
+.dashboard-hero p{color:#e9edff}
+.dashboard-hero-actions{display:flex;align-items:center;gap:18px}
+.dashboard-hero .primary-button{background:#fff;color:#5540b3!important;box-shadow:0 8px 20px rgba(38,32,95,.16)}
+.dashboard-hero .primary-button:hover{background:#f2efff;transform:translateY(-2px)}
+.progress-orbit{width:105px;height:105px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#82eee2 var(--progress),rgba(255,255,255,.18) 0);box-shadow:0 12px 28px rgba(38,32,95,.18);animation:orbitPulse 3.2s ease-in-out infinite}
+.progress-orbit-inner{width:79px;height:79px;border-radius:50%;display:grid;place-content:center;text-align:center;background:rgba(67,66,167,.88);box-shadow:inset 0 0 18px rgba(255,255,255,.10)}
+.progress-orbit-inner strong{color:#fff;font-size:22px;line-height:1}
+.progress-orbit-inner span{color:#cfeef1;font-size:10px;margin-top:6px;text-transform:uppercase;letter-spacing:.8px}
+.analytics-stat{border-color:#e5e7f5;box-shadow:0 8px 24px rgba(67,58,137,.055);transition:transform .25s ease,box-shadow .25s ease}
+.analytics-stat:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(67,58,137,.11)}
 .analytics-stat strong,.panel-heading h2,.materials-heading h2{color:var(--dash-ink)}
 .analytics-stat p,.panel-heading p,.materials-heading p{color:var(--dash-muted)}
-.stat-icon.purple{background:#e4f5f1;color:#0f766e}
-.stat-icon.blue{background:#e7f2f7;color:#287b97}
-.stat-icon.green{background:#e7f6ec;color:#328456}
-.stat-icon.orange{background:#fff3dc;color:#b57920}
-.analytics-panel{border-color:#dcebea;box-shadow:0 7px 22px rgba(18,70,76,.04)}
-.panel-tag{background:#e6f5f2;color:#0f766e}
-.chart-empty{background:#f5fbfa;border-color:#cfe3e1;color:#718792}
-.recommendation-item{background:#eff8f6}
-.recommendation-item span,.topic-row b{color:#0f766e}
-.topic-row>div:first-child{color:#647b86}
-.progress-track{background:#e7efef}
-.progress-track span{background:linear-gradient(90deg,#0f766e,#57b9a8)}
-.recent-item{border-color:#e7efef}
-.recent-badge{background:#e4f5f1;color:#0f766e}
-.recent-info strong{color:#183b4a}
-.recent-info span,.recent-item time{color:#718792}
-.pdf-icon{background:#e4f5f1;color:#0f766e}
-.dashboard-page .text-link{color:#0f766e}
-@media(max-width:600px){.dashboard-hero{padding:23px 20px}}
+.stat-icon.purple{background:linear-gradient(135deg,#eee8ff,#ddd5ff);color:#7057c7}
+.stat-icon.blue{background:linear-gradient(135deg,#def8fa,#cdebed);color:#238da0}
+.stat-icon.green{background:linear-gradient(135deg,#dcf7eb,#c7ecd9);color:#319269}
+.stat-icon.orange{background:linear-gradient(135deg,#fff1d8,#ffe1b5);color:#b87425}
+.analytics-panel{border-color:#e7e8f4;box-shadow:0 8px 24px rgba(67,58,137,.055)}
+.panel-tag{background:linear-gradient(135deg,#eeeaff,#def8f6);color:#6451bd}
+.chart-empty{background:linear-gradient(135deg,#fafaff,#f2fbfb);border-color:#dfe3ef;color:#718092}
+.recommendation-item{background:linear-gradient(135deg,#f4f1ff,#eefafa)}
+.recommendation-item span,.topic-row b{color:#6451bd}
+.topic-row>div:first-child{color:#69778a}
+.progress-track{background:#ececf6}
+.progress-track span{background:linear-gradient(90deg,#7057c7,#36aab1,#79d5bd);background-size:200% 100%;animation:gradientFlow 3s linear infinite}
+.recent-item{border-color:#ececf5}
+.recent-badge{background:linear-gradient(135deg,#eee8ff,#dff7f4);color:#6451bd}
+.recent-info strong{color:#26324a}
+.recent-info span,.recent-item time{color:#718092}
+.pdf-icon{background:linear-gradient(135deg,#eee8ff,#dff7f4);color:#6451bd}
+.dashboard-page .text-link{color:#6451bd}
+@keyframes dashboardFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(16px) scale(1.04)}}
+@keyframes orbitPulse{0%,100%{transform:scale(1);box-shadow:0 12px 28px rgba(38,32,95,.18)}50%{transform:scale(1.035);box-shadow:0 16px 34px rgba(38,32,95,.25)}}
+@keyframes gradientFlow{0%{background-position:0 50%}100%{background-position:200% 50%}}
+@media(max-width:600px){.dashboard-hero{padding:23px 20px}.dashboard-hero-actions{width:100%;justify-content:space-between}.progress-orbit{width:86px;height:86px}.progress-orbit-inner{width:64px;height:64px}.progress-orbit-inner strong{font-size:18px}}
 
 .topic-note-figure{background:linear-gradient(135deg,#f0fdfa,#eff6ff);border-color:#d8e9e8;box-shadow:0 8px 24px rgba(18,70,76,.06)}
 .topic-note-figure figcaption{color:#647b86}

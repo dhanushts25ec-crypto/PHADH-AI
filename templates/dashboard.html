@@ -8,7 +8,15 @@
       <h1>Welcome back, {{ current_user.name }} 👋</h1>
       <p>See your progress, understand your strengths and decide what to study next.</p>
     </div>
-    <a class="primary-button" href="{{ url_for('upload.upload') }}">＋ Upload study material</a>
+    <div class="dashboard-hero-actions">
+      <div class="progress-orbit" style="--progress: {{ average_score * 3.6 }}deg" aria-label="Average score {{ average_score }} percent">
+        <div class="progress-orbit-inner">
+          <strong data-counter="{{ average_score }}">0%</strong>
+          <span>Average</span>
+        </div>
+      </div>
+      <a class="primary-button" href="{{ url_for('upload.upload') }}">＋ Upload study material</a>
+    </div>
   </div>
 
   <div class="analytics-stats">
